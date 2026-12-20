@@ -10,14 +10,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT / "data" / "samples" / "google_ads_sample.csv"
 
-START = date(2025, 11, 1)
+START = date(2025, 10, 1)
 END = date(2025, 11, 30)
 SEED = 42
+GENERIC_SEARCH = "Generic - Search"
+GENERIC_DROP_MONTH = 11
+GENERIC_CONV_FACTOR = 0.25
 
 CAMPAIGNS = [
     {"id": "1001", "name": "Brand Search", "base_impr": 1800, "ctr": 0.045, "cpc": 18.5, "cvr": 0.06, "aov": 2200},
     {"id": "1002", "name": "Performance Max", "base_impr": 4200, "ctr": 0.018, "cpc": 12.0, "cvr": 0.04, "aov": 1600},
     {"id": "1003", "name": "Display Remarketing", "base_impr": 6500, "ctr": 0.008, "cpc": 6.5, "cvr": 0.02, "aov": 1100},
+    {"id": "1004", "name": GENERIC_SEARCH, "base_impr": 2800, "ctr": 0.032, "cpc": 14.0, "cvr": 0.05, "aov": 1800},
 ]
 
 HEADERS = [
@@ -88,6 +92,9 @@ def build_rows(rng: random.Random) -> list[dict[str, object]]:
             else:
                 conversions = round(clicks * campaign["cvr"] * rng.uniform(0.7, 1.3), 2)
                 conv_value = round(conversions * campaign["aov"] * rng.uniform(0.85, 1.15), 2)
+                if campaign["name"] == GENERIC_SEARCH and day.month == GENERIC_DROP_MONTH:
+                    conversions = round(conversions * GENERIC_CONV_FACTOR, 2)
+                    conv_value = round(conv_value * GENERIC_CONV_FACTOR, 2)
 
             rows.append(
                 {
