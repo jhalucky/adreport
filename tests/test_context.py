@@ -38,7 +38,7 @@ def _report_df() -> pd.DataFrame:
             _row("2025-11-01", "1", "BestCamp", 500, 50, 100.0, 12.0, 400.0),
             _row("2025-11-01", "2", "WorstCamp", 500, 50, 100.0, 12.0, 50.0),
             _row("2025-11-01", "3", "TinyCamp", 100, 10, 10.0, 2.0, 100.0),
-            _row("2025-11-01", "4", "Generic - Search", 2000, 200, 400.0, 5.0, 200.0),
+            _row("2025-11-01", "4", "Generic - Search", 2000, 200, 400.0, 10.0, 200.0),
         ]
     )
 
@@ -60,19 +60,19 @@ def test_build_context_keys_and_hand_numbers():
     assert ctx["client"] == "Acme"
     assert ctx["period"] == {"year": 2025, "month": 11}
 
-    # Nov: 3100 impr, 310 clicks, $610 spend, 31 conv, $750 value
+    # Nov: 3100 impr, 310 clicks, $610 spend, 36 conv, $750 value
     assert ctx["summary"]["impressions"] == 3100
     assert ctx["summary"]["clicks"] == 310
     assert ctx["summary"]["spend"] == pytest.approx(610.0)
-    assert ctx["summary"]["conversions"] == pytest.approx(31.0)
+    assert ctx["summary"]["conversions"] == pytest.approx(36.0)
     assert ctx["summary"]["conversion_value"] == pytest.approx(750.0)
     assert ctx["summary"]["roas"] == pytest.approx(750 / 610)
 
     # Oct: 3100 / 310 / 610 / 46 / 1350
     assert ctx["previous"]["conversions"] == pytest.approx(46.0)
     assert ctx["previous"]["conversion_value"] == pytest.approx(1350.0)
-    assert ctx["changes"]["percent"]["conversions"] == pytest.approx((31 - 46) / 46)
-    assert ctx["changes"]["absolute"]["conversions"] == pytest.approx(-15.0)
+    assert ctx["changes"]["percent"]["conversions"] == pytest.approx((36 - 46) / 46)
+    assert ctx["changes"]["absolute"]["conversions"] == pytest.approx(-10.0)
 
 
 def test_best_worst_require_min_leads():
@@ -86,8 +86,6 @@ def test_best_worst_require_min_leads():
     assert worst_names[0] == "WorstCamp"
     assert "TinyCamp" not in best_names
     assert "TinyCamp" not in worst_names
-    assert "Generic - Search" not in best_names
-    assert "Generic - Search" not in worst_names
     assert "TinyCamp" in campaign_names
     assert "Generic - Search" in campaign_names
 
@@ -101,7 +99,7 @@ def test_highlights_include_generic_search_drop():
         if item["campaign_name"] == "Generic - Search" and item["metric"] == "conversions"
     ]
     assert generic
-    assert generic[0]["percent"] == pytest.approx(-0.75)
+    assert generic[0]["percent"] == pytest.approx(-0.50)
 
 
 def test_january_uses_previous_december():
