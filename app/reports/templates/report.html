@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ client }} — {{ period_label }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #fff;
+      color: #1a1a1a;
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.4;
+    }
+    .page {
+      width: 182mm;
+      min-height: 269mm;
+      margin: 0 auto;
+    }
+    header.report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #1a2744;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .header-main h1 {
+      margin: 0 0 4px 0;
+      font-size: 18pt;
+      font-weight: 700;
+      color: #1a2744;
+    }
+    .header-main .period {
+      margin: 0;
+      font-size: 12pt;
+      color: #333;
+    }
+    .header-agency {
+      text-align: right;
+      font-size: 10pt;
+      color: #555;
+    }
+    h2 {
+      margin: 18px 0 8px 0;
+      font-size: 12pt;
+      color: #1a2744;
+      border-bottom: 1px solid #d9d9d9;
+      padding-bottom: 4px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card {
+      border: 1px solid #d0d0d0;
+      padding: 10px;
+      page-break-inside: avoid;
+    }
+    .card-label {
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #555;
+      margin-bottom: 4px;
+    }
+    .card-value {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #1a2744;
+    }
+    .card-prev {
+      font-size: 9pt;
+      color: #555;
+      margin-top: 4px;
+    }
+    .card-change {
+      font-size: 10pt;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .highlights {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .highlights li {
+      margin: 4px 0;
+    }
+    table.campaigns {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+    }
+    table.campaigns th,
+    table.campaigns td {
+      border-bottom: 1px solid #d9d9d9;
+      padding: 6px 8px;
+      text-align: right;
+    }
+    table.campaigns th:first-child,
+    table.campaigns td:first-child {
+      text-align: left;
+    }
+    table.campaigns th {
+      background: #f3f4f6;
+      color: #1a2744;
+      font-weight: 700;
+    }
+    .notes-box {
+      min-height: 42mm;
+      border: 1px dashed #888;
+      padding: 10px;
+      page-break-inside: avoid;
+    }
+    .muted { color: #777; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="report-header">
+      <div class="header-main">
+        <h1>{{ client }}</h1>
+        <p class="period">{{ period_label }}</p>
+      </div>
+      <div class="header-agency">{{ agency }}</div>
+    </header>
+
+    <section>
+      <div class="cards">
+        {% for card in cards %}
+        <article class="card">
+          <div class="card-label">{{ card.label }}</div>
+          <div class="card-value">{{ card.current }}</div>
+          <div class="card-prev">Last month {{ card.previous }}</div>
+          <div class="card-change" style="color: {{ card.color }}">{{ card.change }}</div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section>
+      <h2>Key highlights</h2>
+      {% if highlight_list %}
+      <ul class="highlights">
+        {% for sentence in highlight_list %}
+        <li>{{ sentence }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">No highlights this month.</p>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>Campaigns</h2>
+      <table class="campaigns">
+        <thead>
+          <tr>
+            <th>Campaign</th>
+            <th>Spend</th>
+            <th>Leads</th>
+            <th>CPL</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in campaigns %}
+          <tr>
+            <td>{{ row.campaign_name }}</td>
+            <td>{{ row.spend | inr }}</td>
+            <td>{{ row.conversions if row.conversions is not none else "not available" }}</td>
+            <td>{{ row.cpa | inr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Notes from your account manager</h2>
+      <div class="notes-box"></div>
+    </section>
+  </div>
+</body>
+</html>
