@@ -1,4 +1,4 @@
-"""Render the monthly lead-generation report to HTML."""
+"""Render the monthly lead-generation report to HTML and PDF."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import calendar
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from weasyprint import HTML
 
 from app.reports.sentences import (
     _indian_number,
@@ -53,6 +54,13 @@ def render_html(context: dict) -> str:
         highlight_list=highlight_sentences(context.get("highlights")),
         campaigns=_campaigns_by_spend(context.get("campaigns")),
     )
+
+
+def render_pdf(context: dict, output_path: str | Path) -> Path:
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    HTML(string=render_html(context), base_url=str(TEMPLATES_DIR)).write_pdf(output)
+    return output
 
 
 def inr_filter(value) -> str:

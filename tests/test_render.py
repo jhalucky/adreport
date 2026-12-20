@@ -1,4 +1,6 @@
-from app.reports.render import CHANGE_COLORS, inr_filter, render_html
+from pathlib import Path
+
+from app.reports.render import CHANGE_COLORS, inr_filter, render_html, render_pdf
 
 
 def _context() -> dict:
@@ -72,6 +74,7 @@ def test_render_html_layout_and_numbers():
     assert "Key highlights" in html
     assert "Generic - Search leads were down 73.1% from last month." in html
     assert "Notes from your account manager" in html
+    assert "page-break-inside: avoid" in html
     assert "fonts.googleapis.com" not in html
     assert "cdn" not in html.lower()
 
@@ -93,3 +96,12 @@ def test_campaign_table_sorted_by_spend():
     assert tbody.index("Generic - Search") < tbody.index("Brand Search")
     assert "₹50,000" in html
     assert "₹10,000" in html
+
+
+def test_render_pdf_creates_folder_and_file(tmp_path: Path):
+    output = tmp_path / "out" / "nested" / "report.pdf"
+    result = render_pdf(_context(), output)
+
+    assert result == output
+    assert output.exists()
+    assert output.read_bytes()[:4] == b"%PDF"
