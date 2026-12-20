@@ -45,6 +45,7 @@ def render_html(context: dict) -> str:
         autoescape=select_autoescape(["html", "xml"]),
     )
     env.filters["inr"] = inr_filter
+    env.filters["leads"] = leads_filter
     template = env.get_template("report.html")
     return template.render(
         client=context.get("client") or "not available",
@@ -69,6 +70,12 @@ def inr_filter(value) -> str:
     return _inr(value)
 
 
+def leads_filter(value) -> str:
+    if _missing(value):
+        return "not available"
+    return _indian_number(value)
+
+
 def _period_label(period: dict | None) -> str:
     if not period:
         return "not available"
@@ -87,11 +94,21 @@ def _summary_cards(context: dict) -> list[dict]:
     for spec in _CARDS:
         metric = spec["metric"]
         percent = percents.get(metric)
+        raw_leads = spec["kind"] == "number"
         cards.append(
             {
                 "label": spec["label"],
-                "current": _format_metric(summary.get(metric), spec["kind"]),
-                "previous": _format_metric(previous.get(metric), spec["kind"]),
+                "kind": spec["kind"],
+                "current": (
+                    summary.get(metric)
+                    if raw_leads
+                    else _format_metric(summary.get(metric), spec["kind"])
+                ),
+                "previous": (
+                    previous.get(metric)
+                    if raw_leads
+                    else _format_metric(previous.get(metric), spec["kind"])
+                ),
                 "change": _format_change(percent),
                 "color": _change_color(spec["key"], percent),
             }

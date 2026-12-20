@@ -145,8 +145,8 @@
         {% for card in cards %}
         <article class="card">
           <div class="card-label">{{ card.label }}</div>
-          <div class="card-value">{{ card.current }}</div>
-          <div class="card-prev">Last month {{ card.previous }}</div>
+          <div class="card-value">{% if card.kind == "number" %}{{ card.current | leads }}{% else %}{{ card.current }}{% endif %}</div>
+          <div class="card-prev">Last month {% if card.kind == "number" %}{{ card.previous | leads }}{% else %}{{ card.previous }}{% endif %}</div>
           <div class="card-change" style="color: {{ card.color }}">{{ card.change }}</div>
         </article>
         {% endfor %}
@@ -182,7 +182,7 @@
           <tr>
             <td>{{ row.campaign_name }}</td>
             <td>{{ row.spend | inr }}</td>
-            <td>{{ row.conversions if row.conversions is not none else "not available" }}</td>
+            <td>{{ row.conversions | leads }}</td>
             <td>{{ row.cpa | inr }}</td>
           </tr>
           {% endfor %}
