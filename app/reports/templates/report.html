@@ -121,11 +121,16 @@
       color: #1a2744;
       font-weight: 700;
     }
-    .notes-box {
-      min-height: 42mm;
-      border: 1px dashed #888;
-      padding: 10px;
+    section.notes {
       page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .notes-box {
+      height: 7em;
+      border: 1px solid #888;
+      padding: 8px 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     .muted { color: #777; }
   </style>
@@ -190,9 +195,9 @@
       </table>
     </section>
 
-    <section>
+    <section class="notes">
       <h2>Notes from your account manager</h2>
-      <div class="notes-box"></div>
+      <div class="notes-box">&nbsp;</div>
     </section>
   </div>
 </body>

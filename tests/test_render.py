@@ -83,6 +83,10 @@ def test_render_html_layout_and_numbers():
     assert "Key highlights" in html
     assert "Generic - Search leads were down 73.1% from last month." in html
     assert "Notes from your account manager" in html
+    notes = html.split("Notes from your account manager", 1)[1].split("</section>", 1)[0]
+    assert "notes-box" in notes
+    assert "<ul" not in notes
+    assert "<li" not in notes
     assert "page-break-inside: avoid" in html
     assert "fonts.googleapis.com" not in html
     assert "cdn" not in html.lower()
