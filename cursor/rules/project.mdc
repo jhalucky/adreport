@@ -1,0 +1,8 @@
+Project: monthly ad-performance report generator.
+- Python 3.11, pandas, Jinja2, WeasyPrint.
+- All numbers are computed in code. No LLM calls in v1.
+- Every connector returns the standard schema (below).
+- Metrics are pure functions: DataFrame in, DataFrame/dict out.
+- Write a pytest test for every metric function.
+- Keep changes small. Don't add libraries or features I didn't ask for.cd '/home/lucky/adreport'
+
